@@ -18,20 +18,4 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: "NO"
         CODE_SIGN_STYLE: Automatic
-    info:
-      path: Info.plist
-      properties:
-        CFBundleDisplayName: Wake PC
-        CFBundleShortVersionString: "1.0"
-        CFBundleVersion: "1"
-        UILaunchScreen: {}
-        UIApplicationSceneManifest:
-          UIApplicationApplicationSceneManifest:
-            UIApplicationSupportsMultipleScenes: false
-        UISupportedInterfaceOrientations~iphone:
-          - UIInterfaceOrientationPortrait
-          - UIInterfaceOrientationLandscapeLeft
-          - UIInterfaceOrientationLandscapeRight
-        UIRequiredDeviceCapabilities:
-          - arm64
-        NSLocalNetworkUsageDescription: "Wake PC sends a Wake-on-LAN packet and checks your PC on your home network."
+        INFOPLIST_FILE: Info.plist
