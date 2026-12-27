@@ -5,9 +5,16 @@ enum StatusClient {
     static func isOnline(ip: String, port: Int, timeout: TimeInterval = 2.5) async -> Bool {
         guard let nwPort = NWEndpoint.Port(rawValue: UInt16(port)) else { return false }
 
+        let host: NWEndpoint.Host
+        if let ipv4 = IPv4Address(ip) {
+            host = .ipv4(ipv4)
+        } else {
+            host = .name(ip, nil)
+        }
+
         return await withCheckedContinuation { continuation in
             let box = ResumeBox(continuation)
-            let connection = NWConnection(host: .name(ip, nil), port: nwPort, using: .tcp)
+            let connection = NWConnection(host: host, port: nwPort, using: .tcp)
             let queue = DispatchQueue(label: "WakePCStatus")
 
             connection.stateUpdateHandler = { state in
