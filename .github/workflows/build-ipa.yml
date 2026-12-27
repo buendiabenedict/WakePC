@@ -31,7 +31,8 @@ jobs:
         run: brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate --project ios/project.yml
+        working-directory: ios
+        run: xcodegen generate
 
       - name: Build archive (unsigned)
         run: |
