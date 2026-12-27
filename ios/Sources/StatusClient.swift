@@ -14,7 +14,7 @@ enum StatusClient {
                 switch state {
                 case .ready:
                     let request = Data("GET /status HTTP/1.1\r\nHost: \(ip)\r\nConnection: close\r\n\r\n".utf8)
-                    connection.send(content: request, completion: { _ in
+                    connection.send(content: request, completion: .contentProcessed { _ in
                         connection.receive(minimumIncompleteLength: 1, maximumLength: 256) { data, _, _, error in
                             connection.cancel()
                             let text = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
