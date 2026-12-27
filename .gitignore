@@ -1,0 +1,10 @@
+.DS_Store
+build/
+DerivedData/
+ios/WakePC.xcodeproj/
+ios/Info.plist
+*.ipa
+*.app
+*.xcarchive
+*.user
+*.suo

@@ -1,0 +1,36 @@
+name: Build PC status service
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish service
+        run: dotnet publish pc/WakePcStatus/WakePcStatus.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o build/pc
+
+      - name: Upload service
+        uses: actions/upload-artifact@v4
+        with:
+          name: WakePcStatus-exe
+          path: build/pc/WakePcStatus.exe
+          if-no-files-found: error
+
+      - name: Next steps
+        shell: pwsh
+        run: |
+          "## Next steps" | Out-File -Append $env:GITHUB_STEP_SUMMARY
+          "Download WakePcStatus.exe and run pc/install-service.ps1 as Administrator with -ExePath pointing to it." | Out-File -Append $env:GITHUB_STEP_SUMMARY

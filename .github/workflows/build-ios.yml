@@ -1,0 +1,64 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode
+        run: xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --project ios
+
+      - name: Build unsigned app
+        run: |
+          xcodebuild \
+            -project ios/WakePC.xcodeproj \
+            -scheme WakePC \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p package/Payload
+          cp -R build/Build/Products/Release-iphoneos/WakePC.app package/Payload/
+          cd package
+          zip -r ../WakePC.ipa Payload
+          unzip -l ../WakePC.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: WakePC-ipa
+          path: WakePC.ipa
+          if-no-files-found: error
+
+      - name: Next steps
+        run: |
+          {
+            echo "## Next steps"
+            echo ""
+            echo "1. Download the WakePC-ipa artifact."
+            echo "2. Install it with Sideloadly on Windows using your Apple ID."
+            echo "3. Enable Developer Mode if iOS asks."
+            echo "4. Open Wake PC, allow Local Network access, and enter the PC's Ethernet IP, MAC, and port 47821."
+          } >> "$GITHUB_STEP_SUMMARY"
