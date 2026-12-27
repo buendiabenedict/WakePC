@@ -1,58 +1,20 @@
 import Foundation
-import Network
 
 enum StatusClient {
-    static func isOnline(ip: String, port: Int, timeout: TimeInterval = 2.5) async -> Bool {
-        guard let nwPort = NWEndpoint.Port(rawValue: UInt16(port)) else { return false }
+    static func isOnline(ip: String, port: Int, timeout: TimeInterval = 5.0) async -> Bool {
+        guard let url = URL(string: "http://\(ip):\(port)/status") else { return false }
 
-        let host: NWEndpoint.Host
-        if let ipv4 = IPv4Address(ip) {
-            host = .ipv4(ipv4)
-        } else {
-            host = .name(ip, nil)
-        }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = timeout
 
-        return await withCheckedContinuation { continuation in
-            let box = ResumeBox(continuation)
-            let connection = NWConnection(host: host, port: nwPort, using: .tcp)
-            let queue = DispatchQueue(label: "WakePCStatus")
-
-            connection.stateUpdateHandler = { state in
-                switch state {
-                case .ready:
-                    connection.cancel()
-                    box.finish(true)
-                case .failed, .cancelled:
-                    connection.cancel()
-                    box.finish(false)
-                default:
-                    break
-                }
+        do {
+            let (_, response) = try await URLSession.shared.data(for: request)
+            if let httpResponse = response as? HTTPURLResponse {
+                return httpResponse.statusCode == 200
             }
-
-            connection.start(queue: queue)
-            queue.asyncAfter(deadline: .now() + timeout) {
-                connection.cancel()
-                box.finish(false)
-            }
+            return false
+        } catch {
+            return false
         }
-    }
-}
-
-private final class ResumeBox {
-    private let continuation: CheckedContinuation<Bool, Never>
-    private let lock = NSLock()
-    private var finished = false
-
-    init(_ continuation: CheckedContinuation<Bool, Never>) {
-        self.continuation = continuation
-    }
-
-    func finish(_ value: Bool) {
-        lock.lock()
-        defer { lock.unlock() }
-        guard !finished else { return }
-        finished = true
-        continuation.resume(returning: value)
     }
 }
