@@ -34,9 +34,6 @@ jobs:
         working-directory: ios
         run: xcodegen generate
 
-      - name: Verify Info.plist
-        run: cat ios/Info.plist | grep -i "LocalNetwork" || echo "WARNING: NSLocalNetworkUsageDescription not found"
-
       - name: Build archive (unsigned)
         run: |
           set -euo pipefail
