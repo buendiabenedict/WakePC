@@ -27,6 +27,12 @@ jobs:
           fi
           xcodebuild -version
 
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate --project ios
+
       - name: Build archive (unsigned)
         run: |
           set -euo pipefail
