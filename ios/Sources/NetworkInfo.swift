@@ -17,8 +17,8 @@ enum NetworkInfo {
                addrPtr.pointee.sa_family == sa_family_t(Darwin.AF_INET),
                let maskPtr = node.pointee.ifa_netmask,
                name != "lo0" {
-                let addrIn = UnsafeMutablePointer<sockaddr_in>(OpaquePointer(addrPtr)).pointee
-                let maskIn = UnsafeMutablePointer<sockaddr_in>(OpaquePointer(maskPtr)).pointee
+                var addrIn = UnsafeMutablePointer<sockaddr_in>(OpaquePointer(addrPtr)).pointee
+                var maskIn = UnsafeMutablePointer<sockaddr_in>(OpaquePointer(maskPtr)).pointee
 
                 var addressBuffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
                 var maskBuffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))

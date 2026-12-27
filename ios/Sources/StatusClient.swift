@@ -7,7 +7,7 @@ enum StatusClient {
 
         return await withCheckedContinuation { continuation in
             let box = ResumeBox(continuation)
-            let connection = NWConnection(host: .ipv4(ip), port: nwPort, using: .tcp)
+            let connection = NWConnection(host: .name(ip), port: nwPort, using: .tcp)
             let queue = DispatchQueue(label: "WakePCStatus")
 
             connection.stateUpdateHandler = { state in
