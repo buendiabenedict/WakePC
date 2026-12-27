@@ -13,19 +13,17 @@ enum NetworkInfo {
 
         while let node = current {
             let name = String(cString: node.pointee.ifa_name)
-            if let addressPointer = node.pointee.ifa_addr,
-               addressPointer.pointee.sa_family == sa_family_t(Darwin.AF_INET),
-               let maskPointer = node.pointee.ifa_netmask,
+            if let addrPtr = node.pointee.ifa_addr,
+               addrPtr.pointee.sa_family == sa_family_t(Darwin.AF_INET),
+               let maskPtr = node.pointee.ifa_netmask,
                name != "lo0" {
-                var address = in_addr()
-                address.s_addr = addressPointer.pointee.s_addr
-                var mask = in_addr()
-                mask.s_addr = maskPointer.pointee.s_addr
+                let addrIn = UnsafeMutablePointer<sockaddr_in>(OpaquePointer(addrPtr)).pointee
+                let maskIn = UnsafeMutablePointer<sockaddr_in>(OpaquePointer(maskPtr)).pointee
 
-                var addressBuffer = [CChar](repeating: 0, count: INET_ADDRSTRLEN)
-                var maskBuffer = [CChar](repeating: 0, count: INET_ADDRSTRLEN)
-                guard inet_ntop(Darwin.AF_INET, &address, &addressBuffer, socklen_t(INET_ADDRSTRLEN)) != nil,
-                      inet_ntop(Darwin.AF_INET, &mask, &maskBuffer, socklen_t(INET_ADDRSTRLEN)) != nil else {
+                var addressBuffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+                var maskBuffer = [CChar](repeating: 0, count: Int(INET_ADDRSTRLEN))
+                guard inet_ntop(Darwin.AF_INET, &addrIn.sin_addr, &addressBuffer, socklen_t(INET_ADDRSTRLEN)) != nil,
+                      inet_ntop(Darwin.AF_INET, &maskIn.sin_addr, &maskBuffer, socklen_t(INET_ADDRSTRLEN)) != nil else {
                     current = node.pointee.ifa_next
                     continue
                 }

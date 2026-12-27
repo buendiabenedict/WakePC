@@ -3,7 +3,8 @@ import Darwin
 
 enum WakeSender {
     static func send(mac: [UInt8], host: String, port: Int) -> Bool {
-        guard mac.count == 6, let udpPort = UInt16(port) else { return false }
+        guard mac.count == 6 else { return false }
+        let udpPort = UInt16(port)
 
         var packet = [UInt8](repeating: 0xFF, count: 6)
         for _ in 0..<16 {
